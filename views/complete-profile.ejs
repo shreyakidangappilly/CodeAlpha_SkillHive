@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complete Your Profile · SkillHive</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card" style="max-width:480px;">
+      <h1>Set up your card</h1>
+      <p class="subtitle">
+        Hi <strong style="color:var(--accent-violet)">@<%= user.username %></strong> — tell people what you bring to the swap.
+      </p>
+
+      <% if (error) { %>
+        <div class="alert"><%= error %></div>
+      <% } %>
+
+      <form action="/complete-profile" method="POST">
+        <div class="form-group">
+          <label for="bio">Short bio</label>
+          <input type="text" id="bio" name="bio" placeholder="e.g. Design student who loves coffee & code" value="<%= user.bio || '' %>">
+        </div>
+
+        <div class="form-group">
+          <label for="skills_offered">Skills you can teach (comma-separated)</label>
+          <input type="text" id="skills_offered" name="skills_offered"
+                 placeholder="Python, UI Design, Spanish"
+                 value="<%= user.skills_offered || '' %>">
+        </div>
+
+        <div class="form-group">
+          <label for="skills_wanted">Skills you want to learn (comma-separated)</label>
+          <input type="text" id="skills_wanted" name="skills_wanted"
+                 placeholder="Guitar, React, Public Speaking"
+                 value="<%= user.skills_wanted || '' %>">
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save & Continue</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

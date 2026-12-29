@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inbox · SkillHive</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .inbox-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 24px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+      transition: 0.2s;
+    }
+    .inbox-card:hover {
+      background: var(--glass-bg-hover);
+      border-color: var(--accent-violet);
+      transform: translateX(4px);
+    }
+    .message-preview {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+    .message-time {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+    .inbox-card.unread { border: 2px solid var(--accent-violet); background: rgba(139, 92, 246, 0.2); }
+    .inbox-card.unread .message-preview { color: var(--text-main); font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <h2><span class="logo-dot"></span> SkillHive</h2>
+    <div class="nav-links">
+  <a href="/feed">Feed</a>
+  <a href="/matches">Matches</a>
+  <a href="/inbox">
+    Inbox
+    <% if (unreadCount > 0) { %>
+      <span style="background:#EF4444;color:#fff;border-radius:10px;padding:2px 6px;font-size:0.7rem;margin-left:4px;"><%= unreadCount %></span>
+    <% } %>
+  </a>
+  <a href="/profile/<%= typeof currentUser !== 'undefined' ? currentUser.username : user.username %>">My Profile</a>
+  <a href="/logout" style="color:#FCA5A5;">Logout</a>
+</div>
+  </nav>
+
+  <div class="container" style="max-width: 700px;">
+    <h1 style="margin-bottom: 24px;">Inbox</h1>
+    <% if (follows.length > 0) { %>
+      <h3 style="margin-bottom: 12px;">👤 New followers</h3>
+      <% follows.forEach(follow => { %>
+        <a href="/profile/<%= follow.username %>" class="inbox-card <%= follow.seen ? '' : 'unread' %>">
+          <div class="message-preview">@<%= follow.username %> started following you.</div>
+        </a>
+      <% }) %>
+    <% } %>
+    <% if (likes.length > 0) { %>
+      <h3 style="margin: 24px 0 12px;">❤️ Likes</h3>
+      <% likes.forEach(like => { %>
+        <a href="/feed#post-<%= like.post_id %>" class="inbox-card <%= like.seen ? '' : 'unread' %>">
+          <div class="message-preview">@<%= like.username %> liked “<%= like.title %>”</div>
+        </a>
+      <% }) %>
+      <% } %>
+    <% if (likes.length > 0 || follows.length > 0) { %>
+      <h3 style="margin: 24px 0 12px;">💬 Messages</h3>
+    <% } %>
+    <% if (conversations.length === 0) { %>
+      <div class="card" style="text-align: center; padding: 40px;">
+        <h3 style="color: var(--text-dim);">No messages yet.</h3>
+        <p class="text-dim">Go to the feed and tap Let's swap to start chatting!</p>
+        <a href="/feed" class="btn btn-primary mt-4">Browse Feed</a>
+      </div>
+    <% } else { %>
+          <% conversations.forEach(chat => { %>
+        <a href="/messages/<%= chat.other_user_id %>" class="inbox-card <%= chat.unread ? 'unread' : '' %>">
+          <div class="avatar"><%= chat.other_username.charAt(0).toUpperCase() %></div>
+          <div style="flex: 1; overflow: hidden;">
+            <h3 style="margin: 0 0 4px 0; font-size: 1rem;">@<%= chat.other_username %></h3>
+            <div class="message-preview"><%= chat.content %></div>
+          </div>
+          <div class="message-time">
+            <% if (chat.unread) { %><strong><%= chat.unread %> new · </strong><% } %>
+            <%= new Date(chat.created_at).toLocaleDateString() %>
+          </div>
+        </a>
+      <% }) %>
+    <% } %>
+  </div>
+
+</body>
+</html>

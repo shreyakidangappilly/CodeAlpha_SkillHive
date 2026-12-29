@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= profileUser.username %> · SkillHive</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <!-- App Navbar -->
+  <nav class="navbar">
+    <h2><span class="logo-dot"></span> SkillHive</h2>
+    <div class="nav-links">
+  <a href="/feed">Feed</a>
+  <a href="/matches">Matches</a>
+  <a href="/inbox">
+    Inbox
+    <% if (unreadCount > 0) { %>
+      <span style="background:#EF4444;color:#fff;border-radius:10px;padding:2px 6px;font-size:0.7rem;margin-left:4px;"><%= unreadCount %></span>
+    <% } %>
+  </a>
+  <a href="/profile/<%= typeof currentUser !== 'undefined' ? currentUser.username : user.username %>">My Profile</a>
+  <a href="/logout" style="color:#FCA5A5;">Logout</a>
+</div>
+  </nav>
+
+  <div class="container">
+    
+    <!-- Profile Hero Card -->
+    <div class="card profile-hero">
+      <div class="avatar avatar-lg" style="margin: 0 auto 16px auto;">
+        <%= profileUser.username.charAt(0).toUpperCase() %>
+      </div>
+      
+      <h1>@<%= profileUser.username %></h1>
+      <p class="handle" style="color: var(--text-dim); margin-top: -4px;">
+        <%= profileUser.bio || "No bio added yet." %>
+      </p>
+
+      <!-- Skills -->
+      <div class="mb-2" style="margin-top: 20px;">
+        <% if (profileUser.skills_offered) { 
+            profileUser.skills_offered.split(',').forEach(skill => { %>
+          <span class="tag tag-off"><%= skill.trim() %></span>
+        <%  }); 
+           } %>
+        
+        <% if (profileUser.skills_wanted) { 
+            profileUser.skills_wanted.split(',').forEach(skill => { %>
+          <span class="tag tag-want"><%= skill.trim() %></span>
+        <%  }); 
+           } %>
+      </div>
+
+      <!-- Stats -->
+      <div class="profile-stats">
+        <a class="stat" href="/people/<%= profileUser.username %>/following" style="text-decoration:none; color:inherit;">
+          <div class="stat-value"><%= followingCount %></div>
+          <div class="stat-label">Following</div>
+        </a>
+        <a class="stat" href="/people/<%= profileUser.username %>/followers" style="text-decoration:none; color:inherit;">
+          <div class="stat-value"><%= followerCount %></div>
+          <div class="stat-label">Followers</div>
+        </a>
+      </div>
+
+      <!-- Action Buttons (Hide if viewing own profile) -->
+      <% if (currentUser.id !== profileUser.id) { %>
+        <form action="/follow/<%= profileUser.id %>" method="POST" style="margin-top: 10px;">
+          <button type="submit" class="btn <%= isFollowing ? '' : 'btn-primary' %>" style="width: 100%;">
+            <%= isFollowing ? 'Unfollow' : 'Follow' %>
+          </button>
+        </form>
+      <% } else { %>
+        <a href="/complete-profile" class="btn" style="margin-top: 10px; width: 100%; justify-content: center;">
+          Edit Profile
+        </a>
+      <% } %>
+    </div>
+
+    <!-- Profile Posts -->
+    <h2 style="margin: 32px 0 16px; font-size: 1.2rem;">Posts by @<%= profileUser.username %></h2>
+    
+    <% if (posts.length === 0) { %>
+      <p class="text-dim">No posts yet.</p>
+    <% } else { %>
+      <% posts.forEach(post => { %>
+        <div class="card">
+          <% if (post.type === 'challenge') { %>
+            <h3 style="margin-bottom: 8px;">🏆 <%= post.title %></h3>
+            <p style="margin-bottom: 12px;"><%= post.content %></p>
+          <% } else { %>
+            <p style="margin-bottom: 8px;">🎓 I can teach <span class="tag tag-off"><%= post.title %></span></p>
+            <p style="margin-bottom: 12px;">🌱 I want to learn <span class="tag tag-want"><%= post.content %></span></p>
+          <% } %>
+          <span class="timestamp" style="font-size: 0.8rem; color: var(--text-dim);">
+            Posted on <%= new Date(post.created_at).toLocaleDateString() %>
+          </span>
+        </div>
+      <% }) %>
+    <% } %>
+
+  </div>
+</body>
+</html>

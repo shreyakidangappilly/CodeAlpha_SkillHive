@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feed · SkillHive</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .comment-list { margin-top: 16px; border-top: 1px solid var(--glass-border); padding-top: 16px; }
+    .comment { display: flex; gap: 10px; margin-bottom: 12px; font-size: 0.9rem; }
+    .comment .avatar { width: 28px; height: 28px; font-size: 0.7rem; }
+    .comment-form { display: flex; gap: 10px; margin-top: 12px; }
+    .comment-form input { padding: 8px 12px; border-radius: 20px; }
+    .comment-form button { padding: 8px 16px; border-radius: 20px; }
+    .liked { background: #EF4444; color: #fff; }
+    .card:target { outline: 2px solid var(--accent-violet); }
+    .own summary { cursor: pointer; font-size: 0.8rem; color: var(--text-dim); margin-top: 8px; }
+    .own form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .swap-line { margin: 10px 0; font-size: 1.05rem; }
+  </style>
+</head>
+<body>
+
+  <!-- App Navbar -->
+  <nav class="navbar">
+    <h2><span class="logo-dot"></span> SkillHive</h2>
+    <div class="nav-links">
+  <a href="/feed">Feed</a>
+  <a href="/matches">Matches</a>
+  <a href="/inbox">
+    Inbox
+    <% if (unreadCount > 0) { %>
+      <span style="background:#EF4444;color:#fff;border-radius:10px;padding:2px 6px;font-size:0.7rem;margin-left:4px;"><%= unreadCount %></span>
+    <% } %>
+  </a>
+  <a href="/profile/<%= typeof currentUser !== 'undefined' ? currentUser.username : user.username %>">My Profile</a>
+  <a href="/logout" style="color:#FCA5A5;">Logout</a>
+</div>
+  </nav>
+
+  <div class="container">
+    
+    <a href="/spin" class="btn btn-primary" style="display:block; text-align:center; margin-bottom:16px;">🎲 Skill Spin: surprise me</a>
+
+    <!-- Create Post Card -->
+    <div class="card">
+      <div class="card-header">
+        <div class="avatar"><%= user.username.charAt(0).toUpperCase() %></div>
+        <h3>Make your Skill Card</h3>
+      </div>
+      <form action="/post" method="POST">
+        <div class="form-group">
+          <input type="text" name="title" placeholder="I can teach... (e.g. Guitar)" maxlength="60" required>
+        </div>
+        <div class="form-group">
+          <input type="text" name="content" placeholder="I want to learn... (e.g. Photoshop)" maxlength="60" required>
+        </div>
+        <div class="flex-between">
+          <span></span>
+          <button type="submit" class="btn btn-primary">Post card</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>🏆 Start a Skill Challenge</h3>
+      <form action="/post" method="POST">
+        <input type="hidden" name="type" value="challenge">
+        <div class="form-group">
+          <input type="text" name="title" placeholder="Challenge name (e.g. 3 guitar chords in 7 days)" maxlength="80" required>
+        </div>
+        <div class="form-group">
+          <input type="text" name="content" placeholder="What should people do?" maxlength="200" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Start challenge</button>
+      </form>
+    </div>
+
+    <!-- The Feed -->
+    <% if (posts.length === 0) { %>
+      <div class="card" style="text-align: center; padding: 40px;">
+        <h3 style="color: var(--text-dim);">No skill cards yet!</h3>
+        <p class="text-dim">Be the first to post a card.</p>
+      </div>
+    <% } else { %>
+      <% posts.forEach(post => { %>
+        <div class="card" id="post-<%= post.id %>">
+          <div class="card-header">
+            <div class="avatar"><%= post.username.charAt(0).toUpperCase() %></div>
+            <div>
+              <h3 style="margin: 0; font-size: 1rem;"><a href="/profile/<%= post.username %>" style="color:inherit;">@<%= post.username %></a></h3>
+              <span class="timestamp"><%= new Date(post.created_at).toLocaleDateString() %></span>
+            </div>
+          </div>
+
+          <% if (post.type === 'challenge') { %>
+            <h3 style="margin: 10px 0;">🏆 <%= post.title %></h3>
+            <p><%= post.content %></p>
+            <p class="text-dim">👥 <%= post.join_count %> joined. Share your progress in the comments.</p>
+            <% if (user.id !== post.user_id) { %>
+              <form action="/join/<%= post.id %>" method="POST">
+                <button type="submit" class="btn btn-primary"><%= post.joined ? 'Joined ✓ (tap to leave)' : 'Join challenge' %></button>
+              </form>
+            <% } %>
+          <% } else { %>
+            <p class="swap-line">🎓 I can teach <span class="tag tag-off"><%= post.title %></span></p>
+          <p class="swap-line">🌱 I want to learn <span class="tag tag-want"><%= post.content %></span></p>
+          <% } %>
+
+          <div class="flex-between mt-4" style="border-top: 1px solid var(--glass-border); padding-top: 16px;">
+            <form action="/like/<%= post.id %>" method="POST" style="margin: 0;">
+              <button type="submit" class="btn <%= post.liked ? 'liked' : '' %>">❤️ <%= post.like_count %></button>
+            </form>
+            <% if (user.id !== post.user_id && post.type !== 'challenge') { %>
+              <a href="/messages/<%= post.user_id %>" class="btn btn-primary">Let's swap</a>
+            <% } %>
+          </div>
+
+          <% if (post.user_id === user.id) { %>
+            <details class="own">
+              <summary>Edit / Delete</summary>
+              <form action="/post/<%= post.id %>/edit" method="POST">
+                <input type="text" name="title" value="<%= post.title %>" maxlength="80" required>
+                <input type="text" name="content" value="<%= post.content %>" maxlength="200" required>
+                <button type="submit" class="btn btn-primary">Save</button>
+              </form>
+              <form action="/post/<%= post.id %>/delete" method="POST" onsubmit="return confirm('Delete this card?')">
+                <button type="submit" class="btn">Delete</button>
+              </form>
+            </details>
+          <% } %>
+
+          <!-- Comments Section -->
+          <div class="comment-list">
+            <% if (post.comments.length > 0) { %>
+              <% post.comments.forEach(comment => { %>
+                <div class="comment">
+                  <div class="avatar"><%= comment.username.charAt(0).toUpperCase() %></div>
+                  <div>
+                    <strong style="color: var(--accent-violet);">@<%= comment.username %></strong>
+                    <span style="color: var(--text-main); margin-left: 8px;"><%= comment.content %></span>
+                    <% if (comment.user_id === user.id) { %>
+                      <details class="own">
+                        <summary>Edit / Delete</summary>
+                        <form action="/comment-edit/<%= comment.id %>" method="POST">
+                          <input type="text" name="content" value="<%= comment.content %>" required>
+                          <button type="submit" class="btn">Save</button>
+                        </form>
+                        <form action="/comment-delete/<%= comment.id %>" method="POST" onsubmit="return confirm('Delete this comment?')">
+                          <button type="submit" class="btn">Delete</button>
+                        </form>
+                      </details>
+                    <% } %>
+                  </div>
+                </div>
+              <% }) %>
+            <% } else { %>
+              <p class="text-dim" style="font-size: 0.8rem; margin-bottom: 10px;">No comments yet. Say hello!</p>
+            <% } %>
+
+            <!-- Comment Input -->
+            <form action="/comment/<%= post.id %>" method="POST" class="comment-form">
+              <input type="text" name="content" placeholder="Say something..." required>
+              <button type="submit" class="btn">Reply</button>
+            </form>
+          </div>
+
+        </div>
+      <% }) %>
+    <% } %>
+
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
